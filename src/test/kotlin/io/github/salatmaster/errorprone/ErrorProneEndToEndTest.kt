@@ -276,7 +276,8 @@ class ErrorProneEndToEndTest {
 
     @Test
     fun `the fix init script writes Error Prone's fixes as patches and leaves the sources alone`() {
-        val patchDir = Files.createDirectories(dir.resolve("patches")).toRealPath()
+        // The path goes into the script as a string, and a project's directory may have a quote in its name.
+        val patchDir = patchDirectory(Files.createDirectories(dir.resolve("o'brien")))
         val sources = dir.toFile().walkTopDown().filter { it.extension == "java" }.associateWith { it.readText() }
         val script = errorProneInitScript(patchChecks = listOf("MissingOverride", "StringCaseLocaleUsage"), patchDir = patchDir)
 

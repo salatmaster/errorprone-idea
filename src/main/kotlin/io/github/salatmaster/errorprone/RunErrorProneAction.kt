@@ -159,7 +159,7 @@ internal fun errorProneInitScript(
     val patching = if (patchChecks.isEmpty() || patchDir == null) "" else """
         |    plugins.withId("net.ltgt.errorprone") {
         |        tasks.withType(JavaCompile).configureEach { task ->
-        |            ${guard}def dir = new File('${patchDir.toString().replace('\\', '/')}', task.path.replace(':', '_') + '-' + Integer.toHexString(rootDir.absolutePath.hashCode()))
+        |            ${guard}def dir = new File('${patchDir.toString().replace('\\', '/').replace("'", "\\'")}', task.path.replace(':', '_') + '-' + Integer.toHexString(rootDir.absolutePath.hashCode()))
         |            options.errorprone.errorproneArgs.addAll('-XepPatchChecks:${patchChecks.joinToString(",")}', '-XepPatchLocation:' + dir.absolutePath, '-XepPatchImportOrder:$importOrder')
         |        }
         |    }
