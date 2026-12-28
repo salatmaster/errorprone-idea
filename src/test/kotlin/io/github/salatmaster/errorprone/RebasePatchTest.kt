@@ -2,6 +2,7 @@ package io.github.salatmaster.errorprone
 
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.io.TempDir
 import java.nio.file.Path
 
 class RebasePatchTest {
@@ -78,12 +79,18 @@ class RebasePatchTest {
     }
 
     @Test
-    fun `gives every fix build a directory no earlier session used`() {
+    fun `gives every fix build a directory no earlier session used`(@TempDir root: Path) {
         // The IDE's file system keeps what an earlier session read at a path; a fresh patch at that path
         // would be read as the old one.
-        val first = patchDirectory()
+        val first = patchDirectory(root)
         first.toFile().deleteRecursively()
 
-        assertThat(patchDirectory()).isNotEqualTo(first)
+        assertThat(patchDirectory(root)).isNotEqualTo(first)
+    }
+
+    @Test
+    fun `writes fixes inside the build, on the same drive as its sources`(@TempDir root: Path) {
+        // Error Prone fails when no relative path leads from the patch to a source, as between Windows drives.
+        assertThat(patchDirectory(root).parent).isEqualTo(root.toRealPath().resolve(".gradle"))
     }
 }

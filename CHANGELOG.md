@@ -6,6 +6,12 @@ All notable changes to this plugin are documented here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+
+- Apply Error Prone fix and Apply All Error Prone Fixes work on Windows when the project is on another
+  drive than the temporary directory: the build failed with `'other' has different root` and wrote no fix.
+  The patches now go to the build's `.gradle` directory.
+
 ## [0.3.2] - 2026-10-02
 
 ### Fixed

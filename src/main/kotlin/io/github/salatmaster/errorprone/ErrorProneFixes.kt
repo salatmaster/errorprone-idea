@@ -408,13 +408,15 @@ internal fun fixWithErrorProne(
     onNoPatch: () -> Unit = {},
     onPatch: (VirtualFile) -> Unit,
 ) {
-    val patchDir = patchDirectory()
+    val patchDir = patchDirectory(Path.of(root))
     // In the background, as a step of a quick fix.
     runGradle(project, root, tasks, name, errorProneInitScript(checks, patchDir, patchImportOrder(project), targets = tasks), PATCH_BUILD, tasks.toSet()) {
         ApplicationManager.getApplication().executeOnPooledThread {
             // Read whether or not the build succeeded: a compile that fails still writes what it found.
             val patch = try {
-                collectPatch(patchDir, realPath(Path.of(project.basePath ?: root)) ?: patchDir, keep)
+                // A linked build can be on another Windows drive than the project, with no relative path between them.
+                val projectDir = realPath(Path.of(project.basePath ?: root))?.takeIf { it.root == patchDir.root }
+                collectPatch(patchDir, projectDir ?: patchDir, keep)
             } catch (e: IOException) {
                 log.warn("Could not read Error Prone's fixes from $patchDir", e)
                 ""
@@ -437,12 +439,17 @@ internal fun fixWithErrorProne(
 }
 
 /**
- * Where one fix build writes its patches; a real path, as Error Prone writes paths relative to it. Named
- * afresh each time: the IDE's file system remembers what it read at a path in an earlier session and,
- * finding the file there again, hands back that content for a new patch.
+ * Where one fix build, of the Gradle build at [root], writes its patches; a real path, as Error Prone
+ * writes paths relative to it. That is also why it is not in the system's temporary directory: on Windows
+ * that can be on another drive than the sources, and Error Prone then fails, there being no relative path.
+ * Gradle's own `.gradle` is on the right drive and out of version control already. Named afresh each time:
+ * the IDE's file system remembers what it read at a path in an earlier session and, finding the file there
+ * again, hands back that content for a new patch.
  */
-internal fun patchDirectory(): Path =
-    FileUtil.createTempDirectory("errorprone-fixes-${UUID.randomUUID().toString().take(8)}", null).toPath().toRealPath()
+internal fun patchDirectory(root: Path): Path {
+    val parent = Files.createDirectories(root.resolve(".gradle")).toFile()
+    return FileUtil.createTempDirectory(parent, "errorprone-fixes-${UUID.randomUUID().toString().take(8)}", null).toPath().toRealPath()
+}
 
 private fun showApplyPatch(project: Project, patch: VirtualFile) {
     ApplicationManager.getApplication().invokeLater({ ApplyPatchAction.showApplyPatch(project, patch) }, project.disposed)
