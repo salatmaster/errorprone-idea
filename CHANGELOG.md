@@ -6,6 +6,8 @@ All notable changes to this plugin are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.3.3] - 2026-12-28
+
 ### Fixed
 
 - Apply Error Prone fix and Apply All Error Prone Fixes work on Windows when the project is on another
@@ -124,7 +126,8 @@ All notable changes to this plugin are documented here. The format follows
 - A diagnostic whose line was deleted, commented out or rewritten is hidden at once instead of
   sliding onto the next line's code.
 
-[unreleased]: https://github.com/salatmaster/errorprone-idea/compare/v0.3.2...HEAD
+[unreleased]: https://github.com/salatmaster/errorprone-idea/compare/v0.3.3...HEAD
+[0.3.3]: https://github.com/salatmaster/errorprone-idea/compare/v0.3.2...v0.3.3
 [0.3.2]: https://github.com/salatmaster/errorprone-idea/compare/v0.3.1...v0.3.2
 [0.3.1]: https://github.com/salatmaster/errorprone-idea/compare/v0.3.0...v0.3.1
 [0.3.0]: https://github.com/salatmaster/errorprone-idea/compare/v0.2.0...v0.3.0
